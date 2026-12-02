@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Расписание сессий</h1>
+<p class="lead">Записи, сведение и мастеринг в студиях A и B. Хотите попасть в расписание —
+<a href="/booking">оставьте заявку</a>, и после подтверждения сессия появится здесь.</p>
+<table class="table">
+  <tr><th>Студия</th><th>Клиент</th><th>Дата</th><th>Время</th><th>Статус</th></tr>
+  {% for s in sessions %}
+  <tr>
+    <td>{{ s.studio }}</td><td>{{ s.client }}</td><td>{{ s.date }}</td><td>{{ s.time }}</td>
+    <td><span class="status status-{{ s.status | replace(' ', '') }}">{{ s.status }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

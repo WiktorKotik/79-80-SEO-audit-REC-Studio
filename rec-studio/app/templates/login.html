@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Вход</h1>
+<form method="post" class="card login-form">
+  {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+  <label>Логин <input type="text" name="username" required></label>
+  <label>Пароль <input type="password" name="password" required></label>
+  <button class="btn" type="submit">Войти</button>
+  <p class="muted">Нет аккаунта? <a href="/register">Зарегистрируйтесь</a> · Забыли пароль? Введите логин и <a href="#forgot" id="forgot-link">отправьте заявку на сброс</a>.</p>
+  <form method="post" action="/reset-request" id="forgot" class="forgot-form">
+    <label>Логин аккаунта <input type="text" name="username" required maxlength="40"></label>
+    <button class="btn btn-ghost btn-small" type="submit">Отправить заявку на сброс</button>
+  </form>
+</form>
+{% endblock %}

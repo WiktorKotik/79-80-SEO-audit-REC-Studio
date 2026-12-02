@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Настройки аккаунта</h1>
+<p class="lead">Ваше имя и телефон увидит студия при обработке заявок. Пароль меняется только с текущим паролем.</p>
+
+{% if ok %}<div class="form-error ok-card" role="status">Профиль сохранён.</div>{% endif %}
+{% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+
+<section class="card form-card">
+  <h2 class="section-title">Профиль</h2>
+  <form method="post" action="/profile/settings" class="login-form">
+    <input type="hidden" name="action" value="profile">
+    <label>Как к вам обращаться (отображаемое имя)
+      <input type="text" name="display_name" maxlength="40" value="{{ user.display_name }}" placeholder="Например, Виктор">
+    </label>
+    <label>Телефон
+      <input type="tel" name="phone" maxlength="30" value="{{ user.phone }}" placeholder="+7 (___) ___-__-__">
+    </label>
+    <button class="btn" type="submit">Сохранить</button>
+  </form>
+</section>
+
+<section class="card form-card">
+  <h2 class="section-title">Смена пароля</h2>
+  <form method="post" action="/profile/settings" class="login-form">
+    <input type="hidden" name="action" value="password">
+    <label>Текущий пароль
+      <input type="password" name="old_password" required autocomplete="current-password">
+    </label>
+    <label>Новый пароль (от 6 символов)
+      <input type="password" name="new_password" required minlength="6" autocomplete="new-password">
+    </label>
+    <label>Повторите новый пароль
+      <input type="password" name="new_password2" required minlength="6" autocomplete="new-password">
+    </label>
+    <button class="btn" type="submit">Обновить пароль</button>
+  </form>
+  <p class="hint">После смены пароля другие устройства не выйдут — но при входе используйте новый.</p>
+</section>
+
+<p class="hint"><a href="/profile">← вернуться в личный кабинет</a></p>
+{% endblock %}

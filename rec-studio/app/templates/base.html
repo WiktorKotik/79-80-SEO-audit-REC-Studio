@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title | default('REC/Studio') }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta property="og:title" content="{{ title | default('REC/Studio') }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="REC/Studio">
+  <meta property="og:image" content="/static/img/hero.jpg">
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <link rel="stylesheet" href="/static/fonts/montserrat.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap header-in">
+      <button class="nav-burger" id="nav-burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="logo" href="/">
+        <svg class="logo-mark" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="9" fill="#141726" stroke="#e63946" stroke-width="2"></rect>
+          <g stroke="#e63946" stroke-width="2.6" stroke-linecap="round">
+            <line x1="12" y1="17" x2="12" y2="23"></line>
+            <line x1="17" y1="13" x2="17" y2="27"></line>
+            <line x1="22" y1="15" x2="22" y2="25"></line>
+            <line x1="27" y1="11" x2="27" y2="29"></line>
+          </g>
+        </svg>
+        <span>REC<span class="logo-slash">/</span>Studio</span>
+      </a>
+      <nav class="flex gap-6" id="main-nav" aria-label="Основная навигация">
+        <a href="/" {% if request.path == '/' %}class="active" aria-current="page"{% endif %}>Главная</a>
+        <a href="/albums" {% if request.path.startswith('/albums') or request.path.startswith('/artists') or request.path.startswith('/artist/') %}class="active" aria-current="page"{% endif %}>Каталог</a>
+        <a href="/schedule" {% if request.path == '/schedule' %}class="active" aria-current="page"{% endif %}>Расписание</a>
+        <a href="/prices" {% if request.path == '/prices' %}class="active" aria-current="page"{% endif %}>Цены</a>
+        <a href="/faq" {% if request.path == '/faq' %}class="active" aria-current="page"{% endif %}>FAQ</a>
+        <a href="/about" {% if request.path == '/about' %}class="active" aria-current="page"{% endif %}>О студии</a>
+        {% if current_user %}
+          <a href="/profile">Профиль</a>
+          <a href="/dashboard" class="btn btn-small">Панель</a>
+          <a href="/logout">Выйти</a>
+        {% else %}
+          <a href="/booking" class="btn btn-small">Записаться</a>
+          <a href="/login">Войти</a>
+        {% endif %}
+      </nav>
+      <form class="top-search" action="/search" method="get" role="search">
+        <input type="search" name="q" placeholder="Альбом, исполнитель…" aria-label="Поиск по сайту" value="{{ request.args.get('q', '') }}">
+        <button type="submit" aria-label="Найти">⌕</button>
+      </form>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    {% if crumbs %}
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      {% for label, href in crumbs %}{% if not loop.last %}<a href="{{ href }}">{{ label }}</a><span aria-hidden="true">/</span>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}{% endfor %}
+    </nav>
+    {% endif %}
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-box">
+          {% for m in messages %}<p class="flash-item">{{ m }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <div>
+        <div class="logo footer-logo">
+          <svg class="logo-mark" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="9" fill="#141726" stroke="#e63946" stroke-width="2"></rect>
+            <g stroke="#e63946" stroke-width="2.6" stroke-linecap="round">
+              <line x1="12" y1="17" x2="12" y2="23"></line>
+              <line x1="17" y1="13" x2="17" y2="27"></line>
+              <line x1="22" y1="15" x2="22" y2="25"></line>
+              <line x1="27" y1="11" x2="27" y2="29"></line>
+            </g>
+          </svg>
+          <span>REC<span class="logo-slash">/</span>Studio</span>
+        </div>
+        <p>{{ st_address }}<br>{{ st_phone }} · {{ st_email }}<br>{{ st_hours }}</p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-title">Разделы</p>
+        <p><a href="/albums">Каталог</a><br><a href="/artists">Исполнители</a><br><a href="/schedule">Расписание</a><br><a href="/prices">Цены</a><br><a href="/booking">Запись на сессию</a></p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-title">Помощь</p>
+        <p><a href="/faq">Вопросы и ответы</a><br><a href="/support">Поддержка</a><br><a href="/reset-request">Восстановление пароля</a><br><a href="/privacy">Политика конфиденциальности</a></p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-title">Аккаунт</p>
+        <p><a href="/login">Вход</a><br><a href="/register">Регистрация</a><br><a href="/profile">Профиль</a><br><a href="/profile/settings">Настройки</a></p>
+      </div>
+      <div class="footer-copy">© REC/Studio, 2026 · учебный проект</div>
+    </div>
+  </footer>
+  <button class="to-top" id="to-top" aria-label="Наверх">↑</button>
+  <script>
+  (function () {
+    var burger = document.getElementById('nav-burger');
+    if (burger) burger.addEventListener('click', function () {
+      var open = document.body.classList.toggle('nav-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    var top = document.getElementById('to-top');
+    if (top) {
+      window.addEventListener('scroll', function () {
+        top.classList.toggle('visible', window.scrollY > 600);
+      }, { passive: true });
+      top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    }
+  })();
+  </script>
+</body>
+</html>

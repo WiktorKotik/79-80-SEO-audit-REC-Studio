@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="error-hero">
+  <div class="error-tape" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <h1>{{ code }} · {{ headline }}</h1>
+  <p class="lead">{{ subtext }}</p>
+  <div class="error-actions">
+    <a class="btn" href="/">На главную</a>
+    <a class="btn btn-ghost" href="/albums">В каталог</a>
+    <a class="btn btn-ghost" href="/booking">Записаться</a>
+  </div>
+  <p class="muted">Ошибка {{ code }} · REC/Studio</p>
+</section>
+{% endblock %}

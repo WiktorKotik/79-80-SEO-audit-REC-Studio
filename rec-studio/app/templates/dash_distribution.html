@@ -1,0 +1,35 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Дистрибуция</h1>
+<p class="lead">Статусы отправки релизов на площадки.</p>
+<table class="table">
+  <tr><th>Альбом</th><th>Площадка</th><th>Статус</th><th>Дата</th></tr>
+  {% for d in rows %}
+  <tr>
+    <td>{{ d.album_title or '—' }} <span class="muted">{{ d.artist or '' }}</span></td>
+    <td>{{ d.platform }}</td>
+    <td>
+      <form method="post" action="/dashboard/distribution/{{ d.id }}/status">
+        <select name="status" onchange="this.form.submit()">
+          {% for st in ['в обработке', 'отправлено', 'одобрено', 'опубликовано'] %}
+          <option value="{{ st }}" {% if d.status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </td>
+    <td>{{ d.date }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<div class="card form-card">
+  <h2 class="section-title">Отправить релиз</h2>
+  <form method="post" action="/dashboard/distribution">
+    <div class="flex gap-4 wrap-form">
+      <label>Альбом <select name="album_id">{% for a in albums %}<option value="{{ a.id }}">{{ a.title }}</option>{% endfor %}</select></label>
+      <label>Площадка <select name="platform">{% for p in ['Яндекс Музыка', 'Spotify', 'Apple Music', 'VK Музыка', 'YouTube Music'] %}<option value="{{ p }}">{{ p }}</option>{% endfor %}</select></label>
+      <label>Дата <input type="date" name="date" value="{{ today }}"></label>
+    </div>
+    <button class="btn" type="submit">Отправить</button>
+  </form>
+</div>
+{% endblock %}

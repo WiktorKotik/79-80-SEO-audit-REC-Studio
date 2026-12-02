@@ -1,0 +1,19 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Редактирование альбома</h1>
+<form method="post" class="card form-card">
+  <div class="flex gap-4 wrap-form">
+    <label>Название <input type="text" name="title" value="{{ album.title }}"></label>
+    <label>Исполнитель <input type="text" name="artist" value="{{ album.artist }}"></label>
+  </div>
+  <div class="flex gap-4 wrap-form">
+    <label>Жанр <select name="genre">{% for g in genres %}<option value="{{ g }}" {% if album.genre == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+    <label>Год <input type="number" name="year" value="{{ album.year }}" min="2000" max="2030"></label>
+  </div>
+  <label>Описание <textarea name="description" rows="3">{{ album.description }}</textarea></label>
+  <div class="flex gap-4">
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn btn-ghost" href="/dashboard/albums">Отмена</a>
+  </div>
+</form>
+{% endblock %}

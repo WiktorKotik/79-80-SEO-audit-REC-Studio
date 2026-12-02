@@ -1,0 +1,39 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Расписание</h1>
+<table class="table">
+  <tr><th>Студия</th><th>Клиент</th><th>Дата</th><th>Время</th><th>Статус</th><th></th><th></th></tr>
+  {% for s in sessions %}
+  <tr>
+    <td>{{ s.studio }}</td><td>{{ s.client }}</td><td>{{ s.date }}</td><td>{{ s.time }}</td>
+    <td>
+      <form method="post" action="/dashboard/schedule/{{ s.id }}/status">
+        <select name="status" onchange="this.form.submit()">
+          {% for st in ['запланирована', 'запись', 'мастеринг', 'завершена', 'отменена'] %}
+          <option value="{{ st }}" {% if s.status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </td>
+    <td>
+      <form method="post" action="/dashboard/schedule/{{ s.id }}/delete"
+            onsubmit="return confirm('Удалить сессию?')">
+        <button class="btn btn-small btn-danger" type="submit">✕</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<div class="card form-card">
+  <h2 class="section-title">Добавить сессию</h2>
+  <form method="post" action="/dashboard/schedule/add">
+    <div class="flex gap-4 wrap-form">
+      <label>Студия <select name="studio">{% for s in studios %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label>
+      <label>Клиент <input type="text" name="client" required></label>
+      <label>Дата <input type="date" name="date" value="{{ today }}"></label>
+      <label>Время <input type="time" name="time" value="12:00"></label>
+    </div>
+    <button class="btn" type="submit">Добавить</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Поддержка</h1>
+{% if sent %}
+<div class="card ok-card">
+  <h2>Обращение отправлено!</h2>
+  <p>Менеджер увидит его в панели студии и ответит по указанному контакту. Обычно отвечаем в течение рабочего дня.</p>
+  <a class="btn btn-ghost" href="/">На главную</a>
+</div>
+{% else %}
+<p class="lead">Вопрос о записи, оплате или доступе? Опишите его — обращение попадёт напрямую команде студии.</p>
+<form method="post" class="card login-form">
+  {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+  <label>Ваше имя <input type="text" name="name" required maxlength="60"></label>
+  <label>Контакт (телефон или e-mail) <input type="text" name="contact" required maxlength="80"></label>
+  <label>Тема
+    <select name="subject">{% for s in subjects %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+  </label>
+  <label>Описание <textarea name="text" rows="4" required maxlength="1000" placeholder="Например: хочу перенести заявку с 5 декабря на 7-е"></textarea></label>
+  <button class="btn" type="submit">Отправить обращение</button>
+</form>
+<p class="hint">Телефон и часы работы студии — в <a href="/about">разделе контактов</a>.</p>
+{% endif %}
+{% endblock %}

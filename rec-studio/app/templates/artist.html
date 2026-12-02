@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="album-page">
+  <div class="album-page-left">
+    <img class="artist-photo artist-photo-big" src="/static/img/artist-{{ photos.get(name, 1) }}.jpg"
+         width="480" height="480" alt="Фото исполнителя {{ name }}">
+  </div>
+  <div class="album-page-right">
+    <h1>{{ name }}</h1>
+    <p class="lead">{{ bio }}</p>
+    <p class="album-plays">Альбомов в каталоге: {{ albums | length }}</p>
+    <a class="btn" href="/booking">Записаться на сессию</a>
+  </div>
+</div>
+<h2 class="section-title">Альбомы</h2>
+<div class="grid-3">
+  {% for a in albums %}
+  <article class="album-card">
+    <a href="/albums/{{ a.id }}"><img class="album-cover" src="/static/img/{{ a.cover }}" width="640" height="640"
+         alt="Обложка альбома «{{ a.title }}» — {{ a.artist }}" loading="lazy"></a>
+    <h2 class="album-title"><a href="/albums/{{ a.id }}">{{ a.title }}</a></h2>
+    <p class="album-artist">{{ a.year }} · {{ a.genre }}</p>
+    <span class="album-plays">▶ {{ a.plays }}</span>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

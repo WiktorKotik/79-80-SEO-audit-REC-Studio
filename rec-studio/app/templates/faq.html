@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Вопросы и ответы</h1>
+<p class="lead">Коротко о ценах, записи и материалах. Не нашли ответ — <a href="/support">напишите в поддержку</a>.</p>
+<div class="faq-list">
+  {% for q, a in faqs %}
+  <details class="card faq-item">
+    <summary>{{ q }}</summary>
+    <p>{{ a }}</p>
+  </details>
+  {% endfor %}
+</div>
+<p class="hint">Остались вопросы? <a class="btn btn-small" href="/support">Написать в поддержку</a></p>
+{% endblock %}

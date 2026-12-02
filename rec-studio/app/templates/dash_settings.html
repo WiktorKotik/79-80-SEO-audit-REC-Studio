@@ -1,0 +1,13 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Настройки</h1>
+<p class="lead">Эти поля показываются на публичных страницах: контакты в подвале и на странице «О студии».</p>
+<form method="post" class="card form-card">
+  <label>Название студии <input type="text" name="studio_name" value="{{ s.studio_name }}"></label>
+  <label>Адрес <input type="text" name="address" value="{{ s.address }}"></label>
+  <label>Телефон <input type="text" name="phone" value="{{ s.phone }}"></label>
+  <label>E-mail <input type="email" name="email" value="{{ s.email }}"></label>
+  <label>Часы работы <input type="text" name="hours" value="{{ s.hours }}"></label>
+  <button class="btn" type="submit">Сохранить</button>
+</form>
+{% endblock %}

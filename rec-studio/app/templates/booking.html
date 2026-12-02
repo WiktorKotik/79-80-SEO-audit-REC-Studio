@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Запись на сессию</h1>
+{% if saved %}
+<div class="card ok-card">
+  <h2>Заявка отправлена!</h2>
+  <p>Звукорежиссёр увидит её в панели управления. Статус заявки можно отслеживать
+  в <a href="/profile">личном кабинете</a> (для зарегистрированных пользователей).</p>
+  <a class="btn" href="/albums">Пока что — послушать альбомы</a>
+</div>
+{% else %}
+<form method="post" class="card booking-form">
+  {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+  <label>Имя <input type="text" name="name" required></label>
+  <label>Контакт (телефон или e-mail) <input type="text" name="contact" required></label>
+  <label>Услуга
+    <select name="service">{% for s in services %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+  </label>
+  <label>Студия
+    <select name="studio">{% for s in studios %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+  </label>
+  <label>Дата <input type="date" name="date" id="b-date" value="{{ today }}" min="{{ today }}" required></label>
+  <div class="slot-map" id="slot-map" hidden>
+    <p class="slot-map-title">Занятость студии на выбранный день</p>
+    <div class="slot-strip" id="slot-strip" aria-hidden="true"></div>
+    <p class="slot-legend"><span class="slot-free"></span> свободно &nbsp; <span class="slot-busy"></span> занято</p>
+    <p class="muted" id="slot-note"></p>
+  </div>
+  <label>Время <input type="time" name="time" value="14:00" min="10:00" max="22:00" required></label>
+  <label>Длительность (часов)
+    <select name="duration" id="duration">{% for h in range(1, 9) %}<option value="{{ h }}" {% if h == 2 %}selected{% endif %}>{{ h }} ч</option>{% endfor %}</select>
+  </label>
+  <p class="calc-note" id="calc-note">Итого: <strong>3 000 ₽</strong> за 2 ч</p>
+  <label>Комментарий <textarea name="comment" rows="3"></textarea></label>
+  <button class="btn" type="submit">Отправить заявку</button>
+</form>
+{% endif %}
+{% endblock %}
+
+<script>
+(function () {
+  var rates = {"Запись": 1500, "Сведение": 3000, "Мастеринг": 2500, "Аранжировка": 5000};
+  var extra = {"Студия A": 0, "Студия B": 300};
+  function upd() {
+    var s = document.querySelector('select[name="service"]');
+    var st = document.querySelector('select[name="studio"]');
+    var d = document.getElementById('duration');
+    var note = document.getElementById('calc-note');
+    if (!s || !st || !d || !note) return;
+    var rate = rates[s.value] || 0;
+    var price = (rate + (extra[st.value] || 0)) * parseInt(d.value, 10);
+    note.innerHTML = 'Итого: <strong>' + price.toLocaleString('ru-RU') + ' ₽</strong> за ' + d.value + ' ч';
+  }
+  ['select[name="service"]', 'select[name="studio"]'].forEach(function (sel) {
+    var el = document.querySelector(sel);
+    if (el) el.addEventListener('change', upd);
+  });
+  var d = document.getElementById('duration');
+  if (d) d.addEventListener('change', upd);
+  upd();
+
+  // Мини-карта занятости: подсвечивает занятые часы выбранной студии на дату
+  var strip = document.getElementById('slot-strip');
+  var map = document.getElementById('slot-map');
+  var note = document.getElementById('slot-note');
+  var dateEl = document.getElementById('b-date');
+  var studioEl = document.querySelector('select[name="studio"]');
+  var busyData = [];
+  function fmt(m) {
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  }
+  function drawStrip() {
+    if (!strip) return;
+    strip.innerHTML = '';
+    var sel = dateEl && studioEl ? { date: dateEl.value, studio: studioEl.value } : null;
+    if (!sel || !sel.date) return;
+    fetch('/api/slots?date=' + encodeURIComponent(sel.date) + '&studio=' + encodeURIComponent(sel.studio))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.busy) return;
+        busyData = j.busy;
+        map.hidden = false;
+        for (var h = j.open; h < j.close; h++) {
+          var busy = j.busy.some(function (b) { return h >= b.start && h < b.end; });
+          var cell = document.createElement('span');
+          cell.className = busy ? 'slot-busy' : 'slot-free';
+          cell.textContent = fmt(h) + '–' + fmt(h + 60);
+          strip.appendChild(cell);
+        }
+        note.textContent = j.busy.length
+          ? 'Занятых часов: ' + j.busy.length + '. Занятое время нельзя выбрать — заявка не пройдёт проверку.'
+          : 'В этот день пока всё свободно — выбирайте любое время с ' + fmt(j.open) + ' до ' + fmt(j.close) + '.';
+      });
+  }
+  if (dateEl && studioEl) {
+    dateEl.addEventListener('change', drawStrip);
+    studioEl.addEventListener('change', function () { upd(); drawStrip(); });
+    drawStrip();
+  }
+})();
+</script>

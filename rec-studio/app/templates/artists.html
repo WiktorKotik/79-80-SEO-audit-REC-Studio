@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Исполнители студии</h1>
+<p class="lead">Артисты, чьи релизы записаны и выпущены в REC/Studio.</p>
+<div class="grid-3">
+  {% for a in artists %}
+  <article class="album-card">
+    <img class="artist-photo" src="/static/img/artist-{{ photos.get(a.artist, (loop.index - 1) % 7 + 1) }}.jpg"
+         width="480" height="480" alt="Фото исполнителя {{ a.artist }}" loading="lazy">
+    <h2 class="album-title"><a href="/artist/{{ a.artist | urlencode }}">{{ a.artist }}</a></h2>
+    <p class="album-artist">{{ a.cnt }} альбома(ов) · ▶ {{ a.total }} прослушиваний</p>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

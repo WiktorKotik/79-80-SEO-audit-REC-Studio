@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Поиск по сайту</h1>
+<form class="card search-bar top-search-page" action="/search" method="get" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Альбом, исполнитель, клиент…" aria-label="Поиск">
+  <button class="btn" type="submit">Найти</button>
+</form>
+{% if q %}
+  {% if not albums and not artists and not sessions %}
+  <p class="empty-note">Ничего не найдено по запросу «{{ q }}». Попробуйте другое слово или откройте <a href="/albums">каталог</a>.</p>
+  {% endif %}
+  {% if albums %}
+  <h2 class="section-title">Альбомы ({{ albums | length }})</h2>
+  <div class="grid-3">
+    {% for a in albums %}
+    <article class="album-card">
+      <a href="/albums/{{ a.id }}"><img class="album-cover" src="/static/img/{{ a.cover }}" width="640" height="640" alt="Обложка «{{ a.title }}»" loading="lazy"></a>
+      <h2 class="album-title"><a href="/albums/{{ a.id }}">{{ a.title }}</a></h2>
+      <p class="album-artist">{{ a.artist }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if artists %}
+  <h2 class="section-title">Исполнители</h2>
+  <p>{% for name in artists %}<a class="chip" href="/artist/{{ name | urlencode }}">{{ name }}</a> {% endfor %}</p>
+  {% endif %}
+  {% if sessions %}
+  <h2 class="section-title">Расписание</h2>
+  <table class="table">
+    <tr><th>Дата</th><th>Время</th><th>Студия</th><th>Клиент</th><th>Статус</th></tr>
+    {% for s in sessions %}
+    <tr><td>{{ s.date }}</td><td>{{ s.time }}</td><td>{{ s.studio }}</td><td>{{ s.client }}</td><td>{{ s.status }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+{% else %}
+<p class="empty-note">Введите запрос — найдём альбомы, исполнителей и записи в расписании.</p>
+{% endif %}
+{% endblock %}

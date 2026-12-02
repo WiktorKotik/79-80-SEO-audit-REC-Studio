@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="album-page">
+  <div class="album-page-left">
+    <img class="album-cover album-cover-big" src="/static/img/{{ album.cover }}" width="640" height="640"
+         alt="Обложка альбома «{{ album.title }}» — {{ album.artist }}" fetchpriority="high">
+  </div>
+  <div class="album-page-right">
+    <h1>{{ album.title }}</h1>
+    <p class="album-artist"><a href="/artist/{{ album.artist | urlencode }}">{{ album.artist }}</a> · {{ album.year }} · {{ album.genre }}</p>
+    <p class="lead">{{ album.description }}</p>
+    <p class="album-plays">▶ {{ album.plays }} прослушиваний</p>
+    {% if avg %}<p class="album-plays">Оценка слушателей: {{ avg }} / 5</p>{% endif %}
+    <div class="flex">
+      <a class="btn" href="/booking">Записаться на сессию</a>
+      <button class="fav-btn" data-album="{{ album.id }}" data-fav="{{ 'yes' if album.id in fav_ids else 'no' }}">
+        {{ '♥ в избранном' if album.id in fav_ids else '♡ в избранное' }}
+      </button>
+    </div>
+  </div>
+</div>
+<h2 class="section-title">Треки альбома</h2>
+<button class="btn btn-small play-all-btn" id="play-all">▶ Слушать всё</button>
+<table class="table tracklist">
+  {% for t in tracks %}
+  <tr>
+    <td class="track-num">{{ loop.index }}</td>
+    <td>{{ t.title }}</td>
+    <td class="track-dur">0:{{ '%02d' % (t.seconds | int) }}</td>
+    <td><button class="play-btn" data-src="/static/audio/{{ t.file }}" data-album="{{ album.id }}">▶</button></td>
+  </tr>
+  {% endfor %}
+</table>
+<audio id="player" preload="none"></audio>
+
+<h2 class="section-title" id="reviews">Отзывы слушателей{% if avg %} — средняя {{ avg }}{% endif %}</h2>
+<p class="hint review-sort">Сортировать: <a href="/albums/{{ album.id }}#reviews">сначала новые</a> · <a href="/albums/{{ album.id }}?reviews=rating#reviews">по оценке</a></p>
+{% for r in reviews %}
+<div class="card review-card">
+  <div class="review-head"><strong>{{ r.author }}</strong>
+    <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+    <span class="muted">{{ r.created_at[:10] }}</span></div>
+  <p>{{ r.text }}</p>
+</div>
+{% else %}
+<p class="empty-note">Пока нет отзывов — будьте первым!</p>
+{% endfor %}
+<form method="post" class="card review-form" action="#reviews">
+  <h3>Оставить отзыв</h3>
+  {% if rev_error %}<p class="form-error">{{ rev_error }}</p>{% endif %}
+  <label>Ваше имя <input type="text" name="author" required></label>
+  <label>Оценка
+    <select name="rating">
+      <option value="5">5 — отлично</option><option value="4">4 — хорошо</option>
+      <option value="3">3 — нормально</option><option value="2">2 — так себе</option>
+      <option value="1">1 — плохо</option>
+    </select>
+  </label>
+  <label>Отзыв <textarea name="text" rows="3" required></textarea></label>
+  <button class="btn" type="submit">Отправить отзыв</button>
+</form>
+
+{% if similar %}
+<h2 class="section-title">Похожие по жанру</h2>
+<div class="grid-3">
+  {% for a in similar %}
+  <article class="album-card">
+    <a href="/albums/{{ a.id }}"><img class="album-cover" src="/static/img/{{ a.cover }}" width="640" height="640"
+         alt="Обложка альбома «{{ a.title }}» — {{ a.artist }}" loading="lazy"></a>
+    <h2 class="album-title"><a href="/albums/{{ a.id }}">{{ a.title }}</a></h2>
+    <p class="album-artist">{{ a.artist }}</p>
+    <span class="album-genre">{{ a.genre }}</span>
+    {% if fav_counts.get(a.id) %}<span class="album-favs">♥ {{ fav_counts.get(a.id) }}</span>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% if more %}
+<h2 class="section-title">Другие альбомы исполнителя</h2>
+<div class="grid-2">
+  {% for a in more %}
+  <article class="album-card">
+    <a href="/albums/{{ a.id }}"><img class="album-cover" src="/static/img/{{ a.cover }}" width="640" height="640"
+         alt="Обложка альбома «{{ a.title }}» — {{ a.artist }}" loading="lazy"></a>
+    <h2 class="album-title"><a href="/albums/{{ a.id }}">{{ a.title }}</a></h2>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var player = document.getElementById("player");
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".play-btn"));
+  var counted = {};
+  var playAll = document.getElementById("play-all");
+  function reset() {
+    buttons.forEach(function (b) { b.textContent = "\u25B6"; b.classList.remove("playing"); });
+  }
+  function startTrack(btn) {
+    var src = btn.getAttribute("data-src");
+    var isNew = player.getAttribute("data-cur") !== src;
+    if (isNew) { player.src = src; player.setAttribute("data-cur", src); }
+    player.play();
+    reset();
+    btn.textContent = "\u275A\u275A";
+    btn.classList.add("playing");
+    var albumId = btn.getAttribute("data-album");
+    if (!counted[albumId]) {
+      counted[albumId] = true;
+      fetch("/api/albums/" + albumId + "/play", { method: "POST" });
+    }
+  }
+  function toggle(btn) {
+    var src = btn.getAttribute("data-src");
+    var isNew = player.getAttribute("data-cur") !== src;
+    if (isNew) { startTrack(btn); return; }
+    if (player.paused) { player.play(); btn.textContent = "\u275A\u275A"; btn.classList.add("playing"); }
+    else { player.pause(); btn.textContent = "\u25B6"; btn.classList.remove("playing"); }
+  }
+  buttons.forEach(function (btn, idx) {
+    btn.addEventListener("click", function () { toggle(btn); });
+  });
+  if (playAll) playAll.addEventListener("click", function () {
+    if (buttons.length) startTrack(buttons[0]);
+  });
+  player.addEventListener("ended", function () {
+    var idx = buttons.findIndex(function (b) { return b.classList.contains("playing"); });
+    reset();
+    if (idx >= 0 && idx + 1 < buttons.length) startTrack(buttons[idx + 1]);
+  });
+  var fav = document.querySelector(".fav-btn");
+  if (fav) fav.addEventListener("click", function () {
+    fetch("/albums/" + fav.getAttribute("data-album") + "/fav", { method: "POST" })
+      .then(function (r) { if (r.status === 401) { location.href = "/login"; return null; } return r.json(); })
+      .then(function (j) {
+        if (j) { fav.textContent = j.fav ? "\u2665 в избранном" : "\u2661 в избранное";
+                 fav.setAttribute("data-fav", j.fav ? "yes" : "no"); }
+      });
+  });
+});
+</script>
+{% endblock %}

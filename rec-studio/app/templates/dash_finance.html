@@ -1,0 +1,28 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Финансы</h1>
+<p class="hint"><a class="btn btn-small btn-ghost" href="/dashboard/export/finance.csv">Скачать CSV</a></p>
+<div class="stat-grid">
+  <div class="card stat-card"><div class="stat-num">{{ month }} ₽</div>доход за месяц</div>
+  <div class="card stat-card"><div class="stat-num">{{ total }} ₽</div>доход за всё время</div>
+</div>
+<table class="table">
+  <tr><th>Дата</th><th>Клиент</th><th>Услуга</th><th>Сумма</th><th>Способ</th></tr>
+  {% for f in rows %}
+  <tr><td>{{ f.date }}</td><td>{{ f.client }}</td><td>{{ f.service }}</td><td>{{ f.amount }} ₽</td><td>{{ f.method }}</td></tr>
+  {% endfor %}
+</table>
+<div class="card form-card">
+  <h2 class="section-title">Добавить платёж</h2>
+  <form method="post" action="/dashboard/finance">
+    <div class="flex gap-4 wrap-form">
+      <label>Дата <input type="date" name="date" value="{{ today }}"></label>
+      <label>Клиент <input type="text" name="client" required></label>
+      <label>Услуга <input type="text" name="service" required></label>
+      <label>Сумма (₽) <input type="number" name="amount" min="1" required></label>
+      <label>Способ <select name="method"><option>перевод</option><option>карта</option><option>наличные</option></select></label>
+    </div>
+    <button class="btn" type="submit">Добавить</button>
+  </form>
+</div>
+{% endblock %}

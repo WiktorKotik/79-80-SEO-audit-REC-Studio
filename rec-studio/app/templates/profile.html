@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="profile-head">
+  <div class="profile-avatar">{{ (user.display_name or user.username)[:1] | upper }}</div>
+  <div>
+    <h1>{{ user.display_name or user.username }}</h1>
+    <p class="muted">{{ user.username }} · {{ user.role == 'admin' and 'администратор' or 'слушатель' }} · с нами с {{ user.created_at[:10] }}</p>
+  </div>
+  <a class="btn btn-small profile-gear" href="/profile/settings">Настройки аккаунта</a>
+</div>
+
+<div class="stat-grid profile-stats">
+  <div class="card stat-card"><div class="stat-num">{{ plays_total }}</div><div class="stat-label">прослушиваний</div></div>
+  <div class="card stat-card"><div class="stat-num">{{ favs | length }}</div><div class="stat-label">в избранном</div></div>
+  <div class="card stat-card"><div class="stat-num">{{ my_bookings | length }}</div><div class="stat-label">заявок</div></div>
+  <div class="card stat-card"><div class="stat-num">{{ fav_genre or '—' }}</div><div class="stat-label">любимый жанр</div></div>
+</div>
+
+{% if genre_stats %}
+<section class="card profile-chart-card">
+  <h2 class="section-title">Ваш вкус: жанры по прослушиваниям</h2>
+  <canvas id="genreChart" width="720" height="220"></canvas>
+  <p class="muted">Кликните по жанру — откроется каталог с фильтром.</p>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var el = document.getElementById('genreChart');
+  if (!el || !window.Chart) return;
+  new Chart(el, {
+    type: 'doughnut',
+    data: {
+      labels: {{ genre_stats | map(attribute=0) | list | tojson }},
+      datasets: [{ data: {{ genre_stats | map(attribute=1) | list | tojson }},
+        backgroundColor: ['#7c5cff', '#e63946', '#7cc4ff', '#6fe0a0', '#ffc46b', '#b28dff'],
+        borderWidth: 0 }]
+    },
+    options: { plugins: { legend: { labels: { color: '#b9bdcf', font: { family: 'Montserrat' } } } } }
+  });
+});
+</script>
+{% endif %}
+
+{% if my_notifs %}
+<h2 class="section-title">Уведомления</h2>
+{% for n in my_notifs %}
+<div class="card notif-row{% if not n.read %} unread{% endif %}">
+  <span class="notif-dot" aria-hidden="true"></span>
+  <div>
+    <p>{{ n.text }}</p>
+    <p class="muted">{{ n.ts[:16] | replace('T', ' ') }}</p>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="grid-3 profile-cols">
+  <section>
+    <h2 class="section-title">Мои заявки</h2>
+    {% for b in my_bookings %}
+    <div class="card">
+      <p><strong>{{ b.service }}</strong> · {{ b.studio }}</p>
+      <p class="muted">{{ b.date }} {{ b.time }} · заявка от {{ b.created_at[:10] }}</p>
+      <span class="status status-{{ b.status | replace(' ', '') }}">{{ b.status }}</span>
+    </div>
+    {% else %}<p class="empty-note">Заявок пока нет. <a href="/booking">Записаться</a></p>{% endfor %}
+  </section>
+  <section>
+    <h2 class="section-title">Избранное</h2>
+    {% for a in favs %}
+    <div class="card fav-row">
+      <img class="fav-cover" src="/static/img/{{ a.cover }}" width="56" height="56" alt="Обложка «{{ a.title }}»">
+      <div><p><strong><a href="/albums/{{ a.id }}">{{ a.title }}</a></strong></p><p class="muted">{{ a.artist }}</p></div>
+    </div>
+    {% else %}<p class="empty-note">Избранного пока нет — ставьте ♡ на страницах альбомов.</p>{% endfor %}
+  </section>
+  <section>
+    <h2 class="section-title">Слушал недавно</h2>
+    {% for a in history %}
+    <div class="card fav-row">
+      <img class="fav-cover" src="/static/img/{{ a.cover }}" width="56" height="56" alt="Обложка «{{ a.title }}»">
+      <div><p><strong><a href="/albums/{{ a.id }}">{{ a.title }}</a></strong></p><p class="muted">{{ a.artist }} · {{ a.last[:16] | replace('T', ' ') }}</p></div>
+    </div>
+    {% else %}<p class="empty-note">История появится после прослушивания треков.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

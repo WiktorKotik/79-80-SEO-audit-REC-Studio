@@ -1,0 +1,17 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Поддержка</h1>
+<table class="table">
+  <tr><th>№</th><th>Имя</th><th>Контакт</th><th>Тема</th><th>Сообщение</th><th>Статус</th><th>Получено</th><th></th></tr>
+  {% for t in tickets %}
+  <tr>
+    <td>{{ t.id }}</td><td>{{ t.name }}</td><td>{{ t.contact }}</td>
+    <td><span class="chip">{{ t.subject }}</span></td>
+    <td class="ticket-text">{{ t.text }}</td>
+    <td><span class="status {{ 'status-подтверждена' if t.status == 'обработан' else 'status-новая' }}">{{ t.status }}</span></td>
+    <td class="muted">{{ t.created_at[:16] | replace('T', ' ') }}</td>
+    <td>{% if t.status != 'обработан' %}<a class="btn btn-small btn-ghost" href="/dashboard/support/{{ t.id }}/done">Готово</a>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="empty-note">Обращений пока нет.</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Альбомы</h1>
+<table class="table">
+  <tr><th>Обложка</th><th>Название</th><th>Исполнитель</th><th>Жанр</th><th>Год</th><th>▶</th><th></th></tr>
+  {% for a in albums %}
+  <tr>
+    <td><img class="fav-cover" src="/static/img/{{ a.cover }}" width="40" height="40" alt="Обложка «{{ a.title }}»"></td>
+    <td><a href="/albums/{{ a.id }}">{{ a.title }}</a></td>
+    <td>{{ a.artist }}</td><td>{{ a.genre }}</td><td>{{ a.year }}</td><td>{{ a.plays }}</td>
+    <td class="flex gap-4">
+      <a class="btn btn-small" href="/dashboard/albums/{{ a.id }}/edit">Править</a>
+      <form method="post" action="/dashboard/albums/{{ a.id }}/delete"
+            onsubmit="return confirm('Удалить альбом «{{ a.title }}»?')">
+        <button class="btn btn-small btn-danger" type="submit">Удалить</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<div class="card form-card">
+  <h2 class="section-title">Добавить альбом</h2>
+  <form method="post" action="/dashboard/albums/add">
+    <div class="flex gap-4 wrap-form">
+      <label>Название <input type="text" name="title" required></label>
+      <label>Исполнитель <input type="text" name="artist" required></label>
+    </div>
+    <div class="flex gap-4 wrap-form">
+      <label>Жанр <select name="genre">{% for g in genres %}<option value="{{ g }}">{{ g }}</option>{% endfor %}</select></label>
+      <label>Год <input type="number" name="year" value="2026" min="2000" max="2030"></label>
+      <label>Длит. (мин) <input type="number" name="duration" value="40" min="5" max="120"></label>
+      <label>Обложка <select name="cover">{% for i in range(1, 9) %}<option value="cover-{{ i }}.webp">cover-{{ i }}</option>{% endfor %}</select></label>
+    </div>
+    <label>Описание <textarea name="description" rows="2"></textarea></label>
+    <button class="btn" type="submit">Добавить</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-photo">
+  <div class="hero-inner">
+    <h1>Студия звукозаписи REC/Studio</h1>
+    <p class="lead">Записываем, сводим и выпускаем альбомы начинающих исполнителей в Новосибирске.
+    Слушайте релизы прямо на сайте, следите за расписанием студий и записывайтесь онлайн.</p>
+    <a class="btn" href="/booking">Записаться на сессию</a>
+    <a class="btn btn-ghost" href="/albums">Каталог альбомов</a>
+  </div>
+</section>
+<section>
+  <h2 class="section-title">Популярное сейчас</h2>
+  <div class="grid-3">
+    {% for a in popular %}
+    <article class="album-card">
+      <a href="/albums/{{ a.id }}"><img class="album-cover" src="/static/img/{{ a.cover }}" width="640" height="640"
+           alt="Обложка альбома «{{ a.title }}» — {{ a.artist }}" loading="lazy"></a>
+      <h2 class="album-title"><a href="/albums/{{ a.id }}">{{ a.title }}</a></h2>
+      <p class="album-artist">{{ a.artist }}</p>
+      <span class="album-genre">{{ a.genre }}</span>
+      <span class="album-plays">▶ {{ a.plays }}</span>
+      {% if fav_counts.get(a.id) %}<span class="album-favs">♥ {{ fav_counts.get(a.id) }}</span>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+<section>
+  <h2 class="section-title">Последние релизы</h2>
+  <div class="grid-3">
+    {% for a in albums %}
+    <article class="album-card">
+      <a href="/albums/{{ a.id }}"><img class="album-cover" src="/static/img/{{ a.cover }}" width="640" height="640"
+           alt="Обложка альбома «{{ a.title }}» — {{ a.artist }}" loading="lazy"></a>
+      <h2 class="album-title"><a href="/albums/{{ a.id }}">{{ a.title }}</a></h2>
+      <p class="album-artist">{{ a.artist }}</p>
+      <span class="album-genre">{{ a.genre }}</span>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% if release_day %}
+<section class="card release-day">
+  <div>
+    <p class="release-badge">Релиз дня</p>
+    <h2 class="section-title">{{ release_day.title }} — {{ release_day.artist }}</h2>
+    <p class="muted">{{ release_day.genre }} · {{ release_day.year }} · {{ release_day.description[:120] }}{% if release_day.description | length > 120 %}…{% endif %}</p>
+    <a class="btn btn-small" href="/albums/{{ release_day.id }}">Слушать релиз</a>
+  </div>
+  <img src="/static/img/{{ release_day.cover }}" width="180" height="180" alt="Обложка «{{ release_day.title }}»" loading="lazy">
+</section>
+{% endif %}
+<section>
+  <h2 class="section-title">Услуги студии</h2>
+  <div class="services grid-4">
+    <div class="card"><h3>Запись</h3><p>Многодорожечная запись вокала и инструментов в студиях A и B.</p></div>
+    <div class="card"><h3>Сведение</h3><p>Баланс дорожек, обработка голоса, автоматизация громкости.</p></div>
+    <div class="card"><h3>Мастеринг</h3><p>Финальная подготовка релиза: громкость, ЛУФС, форматы.</p></div>
+    <div class="card"><h3>Аранжировка</h3><p>Помощь с аранжировкой и партиями под ваш материал.</p></div>
+  </div>
+</section>
+{% if not current_user %}
+<div class="onboard" id="onboard" role="dialog" aria-label="Подсказка для новых гостей">
+  <p><strong>Первый раз здесь?</strong> Слушайте релизы из каталога и <a href="/booking">запишитесь на сессию</a> — стоимость считается сразу. Подробности — в <a href="/faq">FAQ</a>.</p>
+  <button class="onboard-close" id="onboard-close" aria-label="Скрыть подсказку">✕</button>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('onboard');
+  if (!box) return;
+  try {
+    if (localStorage.getItem('rec-onboard-seen')) { box.remove(); return; }
+    localStorage.setItem('rec-onboard-seen', '1');
+  } catch (e) { box.remove(); return; }
+  document.getElementById('onboard-close').addEventListener('click', function () { box.remove(); });
+})();
+</script>
+{% endif %}
+{% endblock %}

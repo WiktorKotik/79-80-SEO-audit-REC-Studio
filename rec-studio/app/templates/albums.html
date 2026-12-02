@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Каталог альбомов</h1>
+<div class="flex gap-6 genre-bar">
+  <a class="genre-btn {% if not selected_genre and not q %}active{% endif %}" href="/albums">Все</a>
+  {% for g in genres %}
+  <a class="genre-btn {% if selected_genre == g %}active{% endif %}" href="/albums?genre={{ g }}">{{ g }}</a>
+  {% endfor %}
+</div>
+<form class="search-bar" method="get" action="/albums">
+  <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию или исполнителю">
+  <input type="hidden" name="genre" value="{{ selected_genre }}">
+  <select name="sort" onchange="this.form.submit()">
+    <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+    <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
+    <option value="year" {% if sort == 'year' %}selected{% endif %}>По году релиза</option>
+    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>По популярности</option>
+    <option value="title" {% if sort == 'title' %}selected{% endif %}>По названию</option>
+  </select>
+  <button class="btn btn-small" type="submit">Найти</button>
+</form>
+{% if q %}<p class="empty-note">Результаты по запросу «{{ q }}»: {{ total }} альбома(ов)</p>{% endif %}
+{% set base_qs = [] %}
+{% if selected_genre %}{% set _ = base_qs.append('genre=' + (selected_genre | urlencode)) %}{% endif %}
+{% if q %}{% set _ = base_qs.append('q=' + (q | urlencode)) %}{% endif %}
+{% if sort and sort != 'new' %}{% set _ = base_qs.append('sort=' + sort | urlencode) %}{% endif %}
+<div class="pager">
+  {% if page > 1 %}<a class="pager-btn" href="/albums{% if base_qs %}?{{ base_qs | join('&') }}&{% else %}?{% endif %}page={{ page - 1 }}">← Назад</a>{% endif %}
+  <span class="pager-info">Страница {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a class="pager-btn" href="/albums{% if base_qs %}?{{ base_qs | join('&') }}&{% else %}?{% endif %}page={{ page + 1 }}">Дальше →</a>{% endif %}
+</div>
+<div class="grid-3">
+  {% for a in albums %}
+  <article class="album-card">
+    <a href="/albums/{{ a.id }}"><img class="album-cover" src="/static/img/{{ a.cover }}" width="640" height="640"
+         alt="Обложка альбома «{{ a.title }}» — {{ a.artist }}" loading="lazy"></a>
+    <h2 class="album-title"><a href="/albums/{{ a.id }}">{{ a.title }}</a></h2>
+    <p class="album-artist">{{ a.artist }} · {{ a.year }}</p>
+    <span class="album-genre">{{ a.genre }}</span>
+    <span class="album-plays">▶ {{ a.plays }}</span>
+    {% if fav_counts.get(a.id) %}<span class="album-favs">♥ {{ fav_counts.get(a.id) }}</span>{% endif %}
+  </article>
+  {% else %}
+  <p class="empty-note">Ничего не нашлось — попробуйте другой запрос.</p>
+  {% endfor %}
+</div>
+{% endblock %}

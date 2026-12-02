@@ -1,0 +1,62 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Обзор</h1>
+<div class="stat-grid">
+  <div class="card stat-card"><div class="stat-num">{{ stats.albums }}</div>альбомов</div>
+  <div class="card stat-card"><div class="stat-num">{{ stats.sessions }}</div>сессий</div>
+  <div class="card stat-card"><div class="stat-num">{{ stats.plays }}</div>прослушиваний</div>
+  <div class="card stat-card"><div class="stat-num">{{ stats.new_bookings }}</div>новых заявок</div>
+  <div class="card stat-card"><div class="stat-num">{{ stats.users }}</div>пользователей</div>
+  <div class="card stat-card"><div class="stat-num">{{ stats.month_income }} ₽</div>доход за месяц</div>
+</div>
+<div class="dash-cols">
+  <div class="card">
+    <h2 class="section-title">Альбомы по жанрам</h2>
+    <canvas id="genreChart" width="360" height="220"></canvas>
+  </div>
+  <div class="card">
+    <h2 class="section-title">Ближайшие сессии</h2>
+    <table class="table table-compact">
+      {% for s in upcoming %}
+      <tr><td>{{ s.date }}</td><td>{{ s.time }}</td><td>{{ s.studio }}</td><td>{{ s.client }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+<div class="card">
+  <h2 class="section-title">Новые заявки</h2>
+  {% for b in new_bookings %}
+  <div class="flex booking-row">
+    <div>
+      <strong>{{ b.name }}</strong> · {{ b.service }} · {{ b.studio }} · {{ b.date }} {{ b.time }}
+      <span class="muted">{{ b.contact }}</span>
+    </div>
+    <form method="post" action="/dashboard/booking/{{ b.id }}/confirm">
+      <button class="btn btn-small" type="submit">Подтвердить</button>
+    </form>
+    <form method="post" action="/dashboard/booking/{{ b.id }}/cancel">
+      <button class="btn btn-small btn-danger" type="submit">Отменить</button>
+    </form>
+  </div>
+  {% else %}<p class="empty-note">Новых заявок нет.</p>{% endfor %}
+</div>
+<div class="card">
+  <h2 class="section-title">Уведомления</h2>
+  {% for n in notif %}<p class="notif"><span class="muted">{{ n.ts[:16] | replace('T', ' ') }}</span> — {{ n.text }}</p>
+  {% else %}<p class="empty-note">Пока ничего не произошло.</p>{% endfor %}
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof Chart === "undefined") return;
+  new Chart(document.getElementById("genreChart"), {
+    type: "bar",
+    data: {
+      labels: {{ by_genre.keys() | list | tojson }},
+      datasets: [{ label: "Альбомов", data: {{ by_genre.values() | list | tojson }} }]
+    },
+    options: { plugins: { legend: { display: false } },
+               scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+});
+</script>
+{% endblock %}

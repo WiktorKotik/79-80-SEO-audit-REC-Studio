@@ -1,0 +1,17 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h1>Заявки</h1>
+<p class="hint"><a class="btn btn-small btn-ghost" href="/dashboard/export/bookings.csv">Скачать CSV</a></p>
+<table class="table">
+  <tr><th>№</th><th>Имя</th><th>Контакт</th><th>Услуга</th><th>Студия</th><th>Дата</th><th>Время</th><th>Длит.</th><th>Сумма</th><th>Статус</th><th>Заявка от</th></tr>
+  {% for b in bookings %}
+  <tr>
+    <td>{{ b.id }}</td><td>{{ b.name }}</td><td>{{ b.contact }}</td><td>{{ b.service }}</td>
+    <td>{{ b.studio }}</td><td>{{ b.date }}</td><td>{{ b.time }}</td>
+    <td>{{ b.duration }} ч</td><td>{{ b.price }} ₽</td>
+    <td><span class="status status-{{ b.status | replace(' ', '') }}">{{ b.status }}</span></td>
+    <td class="muted">{{ b.created_at[:16] | replace('T', ' ') }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

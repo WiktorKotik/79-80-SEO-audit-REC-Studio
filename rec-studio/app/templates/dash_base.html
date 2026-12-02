@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-menu">
+    <div class="dash-user">Панель управления<br><span class="muted">{{ current_user }}</span></div>
+    <nav>
+      <a href="/dashboard" class="{% if request.path == '/dashboard' %}active{% endif %}">Обзор</a>
+      <a href="/dashboard/albums" class="{% if request.path.startswith('/dashboard/albums') %}active{% endif %}">Альбомы</a>
+      <a href="/dashboard/schedule" class="{% if request.path.startswith('/dashboard/schedule') %}active{% endif %}">Расписание</a>
+      <a href="/dashboard/bookings" class="{% if request.path == '/dashboard/bookings' %}active{% endif %}">Заявки</a>
+      <a href="/dashboard/documents" class="{% if request.path.startswith('/dashboard/documents') %}active{% endif %}">Документы</a>
+      <a href="/dashboard/finance" class="{% if request.path.startswith('/dashboard/finance') %}active{% endif %}">Финансы</a>
+      <a href="/dashboard/distribution" class="{% if request.path.startswith('/dashboard/distribution') %}active{% endif %}">Дистрибуция</a>
+      <a href="/dashboard/support" class="{% if request.path.startswith('/dashboard/support') %}active{% endif %}">Поддержка</a>
+      <a href="/dashboard/settings" class="{% if request.path.startswith('/dashboard/settings') %}active{% endif %}">Настройки</a>
+      <a href="/dashboard/admin" class="{% if request.path.startswith('/dashboard/admin') %}active{% endif %}">Администрирование</a>
+    </nav>
+    <a class="btn btn-ghost btn-small" href="/">← На сайт</a>
+  </aside>
+  <section class="dash-content">{% block dash %}{% endblock %}</section>
+</div>
+{% endblock %}

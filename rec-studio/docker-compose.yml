@@ -1,0 +1,21 @@
+services:
+  app:
+    build: ./app
+    environment:
+      - SECRET_KEY=rec-studio-local-secret
+      - DB_PATH=/data/studio.db
+    volumes:
+      - studio-data:/data
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+      - ./app/static:/var/www/static:ro
+    depends_on:
+      - app
+volumes:
+  studio-data:
